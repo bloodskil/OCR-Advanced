@@ -1,0 +1,31 @@
+#!/bin/bash
+# Batch OCR processing script
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [ $# -eq 0 ]; then
+    echo "Usage: $0 <directory|pattern>"
+    echo "Example: $0 images/"
+    echo "Example: $0 *.jpg"
+    exit 1
+fi
+
+if [ -d "$1" ]; then
+    FILES="$1"/*.{jpg,png,jpeg,tiff,bmp}
+else
+    FILES="$@"
+fi
+
+COUNT=0
+SUCCESS=0
+
+for file in $FILES; do
+    [ -e "$file" ] || continue
+    ((COUNT++))
+    echo "[$COUNT] Processing: $file"
+    python3 "$SCRIPT_DIR/ocr_extract.py" "$file" > "${file%.*}.txt" 2>/dev/null
+    [ $? -eq 0 ] && ((SUCCESS++))
+done
+
+echo ""
+echo "✅ Batch processing complete: $SUCCESS/$COUNT files processed"
